@@ -1,0 +1,11 @@
+{
+  "assets": [
+    {"file":"alacakoy.webp","source":"OpenAI ImageGen, bu proje için üretilen Alacaköy çizimi","status":"Demo için üretilmiş özgün varlık"},
+    {"file":"sentinel.webp","source":"OpenAI ImageGen, bu proje için üretilen portre dizisi","status":"Demo için üretilmiş özgün varlık"},
+    {"file":"scout.webp","source":"OpenAI ImageGen, bu proje için üretilen portre dizisi","status":"Demo için üretilmiş özgün varlık"},
+    {"file":"mystic.webp","source":"OpenAI ImageGen, bu proje için üretilen portre dizisi","status":"Demo için üretilmiş özgün varlık"},
+    {"file":"keeper.webp","source":"OpenAI ImageGen, bu proje için üretilen portre dizisi","status":"Demo için üretilmiş özgün varlık"},
+    {"file":null,"source":"Unicode işaretleri ve sistem yazı tipleri","status":"Geçici eşya ve menü işaretleri"},
+    {"file":null,"source":"Web Audio API, src/main.js içinde oluşturulan tonlar","status":"Demo için üretilmiş ses"}
+  ]
+}

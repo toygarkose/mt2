@@ -1,0 +1,1 @@
+{"name":"kul-ve-yemin","version":"0.1.0","private":true,"type":"module","engines":{"node":">=22.12"},"scripts":{"dev":"vite","build":"vite build","preview":"vite preview","test":"node --test"},"devDependencies":{"vite":"8.4.1"}}

@@ -161,7 +161,7 @@ function openCreator() {
   dialog.innerHTML = `<form id="create-form"><header><div><p class="eyebrow">◆ SEDİR VADİSİ</p><h2>Karakter Oluştur</h2></div>${action('×', 'close', '', 'aria-label="Kapat" class="close"')}</header>
     <label class="field">Karakter adı<input autocomplete="off" name="name" required minlength="2" maxlength="20" placeholder="Gezginin adı"></label>
     <fieldset><legend>Sınıf</legend><div class="class-grid">${Object.entries(classes).map(([id, entry], index) => `<label><input type="radio" name="classId" value="${id}" ${index === 0 ? 'checked' : ''}><span class="portrait ${id}"><i>${entry.icon}</i></span><strong>${entry.name}</strong><small>${entry.role}</small></label>`).join('')}</div></fieldset>
-    <label class="field">Hane<select name="allegiance">${Object.entries(allegiances).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></label>
+    <div class="field"><label for="allegiance">Hane</label><select id="allegiance" name="allegiance">${Object.entries(allegiances).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></div>
     <p id="creation-error" class="bad" role="status"></p><button class="primary" type="submit">Alacaköy’e Gir <span>→</span></button></form>`;
   if (!dialog.open) dialog.showModal();
 }

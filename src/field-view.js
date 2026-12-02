@@ -1,5 +1,5 @@
 import { foes } from './data.js';
-import { fieldHeight, fieldWidth } from './field.js';
+import { fieldHeight, fieldWidth, createField } from './field.js';
 
 function ellipse(ctx, x, y, rx, ry, color) {
   ctx.fillStyle = color;
@@ -119,6 +119,12 @@ function unitSprite(ctx, unit, active) {
   ctx.fillRect(x - 20, top, 40, 4);
   ctx.fillStyle = '#bc604c';
   ctx.fillRect(x - 20, top, 40 * hp / (unit.temporary ? 27 : foe.hp), 4);
+}
+
+export function drawFieldPreview(canvas) {
+  const ctx = canvas.getContext('2d');
+  landscape(ctx);
+  for (const unit of createField().units) unitSprite(ctx, unit, false);
 }
 
 export function mountField(root, field, hero, sync) {

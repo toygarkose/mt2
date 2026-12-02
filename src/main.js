@@ -1,6 +1,6 @@
 import './style.css';
 import { createField, fieldWidth, fieldHeight } from './field.js';
-import { mountField } from './field-view.js';
+import { drawFieldPreview, mountField } from './field-view.js';
 import { allegiances, classes, foes, items, slots } from './data.js';
 import { attributes } from './combat.js';
 import { forgeRecipe, refine } from './forge.js';
@@ -28,7 +28,7 @@ const bonusLabels = { keen: 'Keskin · +%8 kritik', ward: 'Siper · +2 savunma' 
 let hero = load();
 let field;
 let releaseField;
-let page = 'village';
+let page = 'hunt';
 let selected = -1;
 let useSkill = true;
 let marketMode = 'buy';
@@ -141,10 +141,17 @@ function market() {
 }
 
 function fieldPage() {
+  const map = `<canvas width="${fieldWidth}" height="${fieldHeight}" aria-label="Sedir Patikası 2B haritası"></canvas>`;
+  if (!hero) {
+    return heading('Sedir Patikası', 'Yaratık sürülerini keşfet, gerçek zamanlı savaş ve ganimetini topla.') +
+      `<section class="panel field-shell">${map}
+        <div class="field-controls">${action('Karakterini Oluştur ve Oyna →', 'create', '', 'class="primary"')}</div>
+      </section>`;
+  }
   const skill = classes[hero.classId].skill;
   return heading('Sedir Patikası', 'Ocak Kapısı’ndan doğuya ilerle. Kırmızı alan belirdiğinde vurulmadan dışarı çık.') +
     `<section class="panel field-shell">
-      <canvas width="${fieldWidth}" height="${fieldHeight}" aria-label="Sedir Patikası 2B haritası"></canvas>
+      ${map}
       <div class="field-controls">
         <button type="button" data-field-command="hit">Vur <kbd>Boşluk</kbd></button>
         <button type="button" data-field-command="skill" data-ready="${skill} · 1">${skill} · 1</button>
@@ -184,8 +191,12 @@ function render(focus = false) {
     if (current.left < bounds.left) nav.scrollLeft -= bounds.left - current.left + 5;
   }
   if (page === 'hunt') {
-    field ??= createField(hero);
-    releaseField = mountField(app.querySelector('.field-shell'), field, hero, syncField);
+    if (hero) {
+      field ??= createField(hero);
+      releaseField = mountField(app.querySelector('.field-shell'), field, hero, syncField);
+    } else {
+      drawFieldPreview(app.querySelector('.field-shell canvas'));
+    }
   }
   if (focus) document.querySelector('#main').focus();
 }
@@ -195,7 +206,7 @@ function openCreator() {
     <label class="field">Karakter adı<input autocomplete="off" name="name" required minlength="2" maxlength="20" placeholder="Gezginin adı"></label>
     <fieldset><legend>Sınıf</legend><div class="class-grid">${Object.entries(classes).map(([id, entry], index) => `<label><input type="radio" name="classId" value="${id}" ${index === 0 ? 'checked' : ''}><span class="portrait ${id}"><i>${entry.icon}</i></span><strong>${entry.name}</strong><small>${entry.role}</small></label>`).join('')}</div></fieldset>
     <div class="field"><label for="allegiance">Hane</label><select id="allegiance" name="allegiance">${Object.entries(allegiances).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></div>
-    <p id="creation-error" class="bad" role="status"></p><button class="primary" type="submit">Alacaköy’e Gir <span>→</span></button></form>`;
+    <p id="creation-error" class="bad" role="status"></p><button class="primary" type="submit">Sedir Patikası’na Gir <span>→</span></button></form>`;
   if (!dialog.open) dialog.showModal();
 }
 
@@ -237,7 +248,7 @@ const operations = {
   close: () => dialog.close(),
   navigate: value => {
     if (!Object.hasOwn(views, value)) return;
-    if (!hero && value !== 'village') return openCreator();
+    if (!hero && value !== 'village' && value !== 'hunt') return openCreator();
     page = value;
     selected = -1;
     forgeResult = null;
@@ -291,8 +302,8 @@ dialog.addEventListener('submit', event => {
     return;
   }
   dialog.close();
-  page = 'village';
-  persist('Alacaköy’e hoş geldin.');
+  page = 'hunt';
+  persist('Ocak Kapısı’na hoş geldin.');
   document.querySelector('#main').focus();
 });
 render();

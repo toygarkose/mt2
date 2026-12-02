@@ -17,7 +17,7 @@ npm run build
 
 ## Oynanış
 
-Bir sınıf ve hane seçip Alacaköy’e gir. Sedir Patikası’nı aç ve Ocak Kapısı’ndan yola çık. Yere tıklayarak ya da dokunarak yürüyebilirsin. Klavyede WASD veya ok tuşlarıyla yürü, Boşluk ile vur, 1 ile beceri kullan, Q ile iksir iç, E ile ganimet topla. Ekrandaki düğmelerle de aynı işlemleri yapabilirsin. Yaratığa tıklamak otomatik olarak menzile yaklaşır ve temel saldırı yapar.
+Bir sınıf ve hane seçip Sedir Patikası’na gir. Ocak Kapısı’ndan yola çık. Yere tıklayarak ya da dokunarak yürüyebilirsin. Klavyede WASD veya ok tuşlarıyla yürü, Boşluk ile vur, 1 ile beceri kullan, Q ile iksir iç, E ile ganimet topla. Ekrandaki düğmelerle de aynı işlemleri yapabilirsin. Yaratığa tıklamak otomatik olarak menzile yaklaşır ve temel saldırı yapar.
 
 Topladığın ekipmanı karakter ekranında kuşan, cevherle Hwan’da geliştir ve Mei’den iksir al. Patikanın doğusundaki Yankı Dikilitaşı ikinci aşamada ek düşman çıkarır. Köydeki Yol Hanı canı ve beceri puanını yeniler. Arena isteğe bağlı bir simülasyondur. Hane seçimi karakter kimliğinin parçasıdır.
 

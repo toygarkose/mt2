@@ -205,3 +205,23 @@ fieldset { margin: 10px 0; border: 1px solid var(--edge); padding: 7px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; }
 }
+.field-shell { padding: 8px; }
+.field-shell canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #364434;
+  border: 1px solid #665035;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.field-controls { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 4px 5px; }
+.field-controls button { min-height: 42px; }
+.field-controls kbd { color: var(--gold); font: inherit; margin-left: 6px; font-size: .74em; }
+[data-field-status] { min-height: 1.5em; padding: 4px 5px; color: #f0d49a; }
+.field-help { padding: 2px 5px 6px; }
+@media (max-width: 660px) {
+  .field-shell canvas { min-height: 225px; }
+  .field-controls { gap: 4px; }
+  .field-controls button { padding-inline: 6px; flex: 1 1 auto; }
+}

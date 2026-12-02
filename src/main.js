@@ -1,4 +1,6 @@
 import './style.css';
+import { createField, fieldWidth, fieldHeight } from './field.js';
+import { mountField } from './field-view.js';
 import { allegiances, classes, foes, items, slots } from './data.js';
 import { attributes } from './combat.js';
 import { forgeRecipe, refine } from './forge.js';
@@ -10,14 +12,13 @@ const notice = document.querySelector('#notice');
 const pages = {
   village: ['⌂', 'Alacaköy', 'Sedir Vadisi'],
   character: ['♙', 'Karakter', 'Yolculuğun'],
-  hunt: ['⚔', 'Avlanma', 'Sedir Patikası'],
-  stone: ['✦', 'Dikilitaş', 'Yankı Geçidi'],
+  hunt: ['⚔', 'Sedir Patikası', 'Sedir Vadisi'],
   forge: ['⚒', 'Demirci', 'Usta Hwan'],
   arena: ['♜', 'Arena', 'Meydan'],
   market: ['◈', 'Pazar', 'Tüccar Mei'],
 };
 const services = [
-  ['hunt', 'Avlanma Alanı', 'Sedir patikasında yaratık avla.', 'hunt'],
+  ['hunt', 'Sedir Patikası', 'Köy kapısından çık ve vadiyi keşfet.', 'hunt'],
   ['forge', 'Demirci', 'Usta Hwan ile ekipmanını işle.', 'forge'],
   ['market', 'Pazar', 'Mei’nin tezgâhına göz at.', 'market'],
   ['arena', 'Arena', 'Meydanda rakiplerine meydan oku.', 'arena'],
@@ -25,6 +26,8 @@ const services = [
 const bonusLabels = { keen: 'Keskin · +%8 kritik', ward: 'Siper · +2 savunma' };
 
 let hero = load();
+let field;
+let releaseField;
 let page = 'village';
 let selected = -1;
 let useSkill = true;
@@ -56,7 +59,7 @@ function sidebar() {
 function village() {
   return `<section class="village-hero" aria-labelledby="village-title">
     <div class="village-copy"><p class="eyebrow"><span>◆</span> SEDİR VADİSİ</p><h1 id="village-title">Alacaköy</h1><p>Sedir dağlarının eteğinde, kor ateşinin hiç sönmediği bir köy. Patikanın ötesinde ise sisin sakladığı başka bir dünya var.</p>
-    ${hero ? link('Avlanmaya Çık <span>→</span>', 'hunt', 'class="primary"') : action('Yolculuğa Başla <span>→</span>', 'create', '', 'class="primary"')}</div>
+    ${hero ? link('Patikaya Çık <span>→</span>', 'hunt', 'class="primary"') : action('Yolculuğa Başla <span>→</span>', 'create', '', 'class="primary"')}</div>
     <span class="hero-location"><i></i> GÜVENLİ BÖLGE</span>
   </section>
   <section aria-labelledby="village-places" class="village-places">
@@ -97,9 +100,9 @@ function character() {
 }
 
 function fightPage() {
-  const targets = Object.entries(foes).filter(([, foe]) => page === 'arena' ? foe.arena : page === 'stone' ? foe.stone : !foe.arena && !foe.stone);
+  const targets = Object.entries(foes).filter(([, foe]) => foe.arena);
   const hint = hero.hp === 0 ? 'Yol Hanı’nda dinlen veya envanterinden bir iksir kullan.' : 'Karşılaşmalar arasında 3,5 saniye beklenir.';
-  return heading(pages[page][1], { hunt: 'Patikada kimi izleyeceğine karar ver.', stone: 'Geçidin ortasında duran taş karanlıktan sesler topluyor.', arena: 'Rakipler simüle edilir. Her zafer 10 itibar kazandırır.' }[page]) +
+  return heading(pages[page][1], 'Rakipler simüle edilir. Her zafer 10 itibar kazandırır.') +
     `<section class="panel content-panel targets"><div class="fight-options"><label><input type="checkbox" id="use-skill" ${useSkill ? 'checked' : ''}> ${classes[hero.classId].skill} kullan (8 SP)</label><small id="fight-hint">${hint}</small></div>
     ${targets.map(([id, foe]) => `<article class="target"><span class="octagon" aria-hidden="true">${foe.icon}</span><div><h2>${foe.name}</h2><p>${foe.detail}</p><small>Sv. ${foe.level} · ${foe.hp} HP · ${foe.coins} Sikke</small></div>${action(hero.level < foe.level ? `Sv. ${foe.level} gerekli` : 'Karşılaş', 'battle', id, `class="primary" ${hero.hp === 0 || hero.level < foe.level ? 'disabled' : ''}`)}</article>`).join('')}</section>${report()}`;
 }
@@ -137,8 +140,34 @@ function market() {
     `${inventory()}<div class="item-info">${gear ? itemDetails(gear) + action(`${salePrice(gear)} Sikke karşılığında sat`, 'sell', selected) : '<small>Satmak için bir eşya seç.</small>'}</div>`}</section>`;
 }
 
-const views = { village, character, hunt: fightPage, stone: fightPage, forge, arena: fightPage, market };
+function fieldPage() {
+  const skill = classes[hero.classId].skill;
+  return heading('Sedir Patikası', 'Ocak Kapısı’ndan doğuya ilerle. Kırmızı alan belirdiğinde vurulmadan dışarı çık.') +
+    `<section class="panel field-shell">
+      <canvas width="${fieldWidth}" height="${fieldHeight}" aria-label="Sedir Patikası 2B haritası"></canvas>
+      <div class="field-controls">
+        <button type="button" data-field-command="hit">Vur <kbd>Boşluk</kbd></button>
+        <button type="button" data-field-command="skill" data-ready="${skill} · 1">${skill} · 1</button>
+        <button type="button" data-field-command="potion">İksir <kbd>Q</kbd></button>
+        <button type="button" data-field-command="pick">Topla <kbd>E</kbd></button>
+        <button type="button" data-field-command="recover" hidden>Ocak Kapısı’nda kalk</button>
+      </div>
+      <p data-field-status role="status"></p>
+      <p class="field-help"><small>Yere dokun ya da WASD / ok tuşlarıyla yürü. Yaratığa dokununca karakter yaklaşır ve saldırır. Yerdeki altın işarete yaklaş ve ganimeti topla.</small></p>
+    </section>`;
+}
+
+function syncField() {
+  const stats = attributes(hero);
+  app.querySelector('.profile').innerHTML = identity() + meter('HP', hero.hp, stats.hp, 'health') + meter('SP', hero.sp, stats.sp, 'spirit') + meter('TP', hero.xp, xpTarget(hero), 'experience');
+  app.querySelector('.money').lastChild.textContent = ' ' + hero.coins.toLocaleString('tr') + ' Sikke';
+  if (!save(hero)) notify('Tarayıcı kayda izin vermedi. Bu oturumdaki ilerleme geçici.');
+}
+
+const views = { village, character, hunt: fieldPage, forge, arena: fightPage, market };
 function render(focus = false) {
+  releaseField?.();
+  releaseField = null;
   const navOffset = app.querySelector('.navigation')?.scrollLeft ?? 0;
   app.innerHTML = `<header class="site-header"><div class="site-header-inner">
     ${link('<span class="crest" aria-hidden="true">焔</span><span class="brand">Kül ve Yemin<small>TARAYICI RPG</small></span>', 'village', 'class="brand-link"')}
@@ -153,6 +182,10 @@ function render(focus = false) {
     const current = active.getBoundingClientRect();
     if (current.right > bounds.right) nav.scrollLeft += current.right - bounds.right + 5;
     if (current.left < bounds.left) nav.scrollLeft -= bounds.left - current.left + 5;
+  }
+  if (page === 'hunt') {
+    field ??= createField(hero);
+    releaseField = mountField(app.querySelector('.field-shell'), field, hero, syncField);
   }
   if (focus) document.querySelector('#main').focus();
 }

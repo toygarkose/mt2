@@ -72,6 +72,19 @@ export function sell(hero, index) {
   return true;
 }
 
+export function awardProgress(hero, xp, coins) {
+  hero.xp += xp;
+  hero.coins += coins;
+  let leveled = false;
+  while (hero.xp >= xpTarget(hero)) {
+    hero.xp -= xpTarget(hero);
+    hero.level++;
+    leveled = true;
+  }
+  if (leveled) rest(hero);
+  return leveled;
+}
+
 export function battle(hero, foe, useSkill, now = Date.now(), rng = Math.random) {
   if (hero.hp <= 0 || hero.level < foe.level || now - hero.lastFight < 3500) return null;
   const startingHp = hero.hp;
@@ -92,16 +105,8 @@ export function battle(hero, foe, useSkill, now = Date.now(), rng = Math.random)
   }
   const xp = result.won ? foe.xp : 0;
   const coins = result.won ? foe.coins : 0;
-  hero.xp += xp;
-  hero.coins += coins;
+  const leveled = awardProgress(hero, xp, coins);
   if (result.won && foe.arena) hero.renown += 10;
-  let leveled = false;
-  while (hero.xp >= xpTarget(hero)) {
-    hero.xp -= xpTarget(hero);
-    hero.level++;
-    leveled = true;
-  }
-  if (leveled) rest(hero);
   hero.report = { name: foe.name, ...result, hpLost: startingHp - result.hp, xp, coins, acquired, converted, leveled };
   return hero.report;
 }
